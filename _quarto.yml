@@ -1,0 +1,27 @@
+project:
+  type: website
+  output-dir: site
+
+website:
+  title: "Simulation numérique"
+  description: "Projet personnel de simulation numérique"
+  sidebar:
+    style: "docked"
+    search: false
+    contents:
+    - section: "Masse-ressort amorti"
+      contents:
+        - text: "Modèle physique"
+          href: modele.qmd
+        - text: "Méthode numérique"
+          href: methode.qmd
+        - text: "Analyse"
+          href: analyse.qmd
+ 
+format:
+  html:
+    toc: true
+    theme:
+      - cerulean
+
+output-dir: site
