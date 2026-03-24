@@ -1,1 +1,25 @@
-# Description du modèle physique
+# Modèle physique
+
+## Description
+Nous allons considéré un système masse-ressort amorti horizontal simple.  Un bloc
+de masse $m$ est couplé à un ressort de raideur $k$, de longueur au repos $l_0$
+de masse négligeable et d'élasticité parfaite.  L'autre extrémité du ressort est
+fixe.  Le mouvement du bloc est contraint à une seule dimension, et on va assimiler
+le bloc à un point.  Le système est soumis à un amortissement de type visqueux
+de coefficient $\mu$.  Les autres frottements sont négligés.
+
+Les forces en jeu dans notre modèle sont donc :
+ * La force d'élasticité du ressort $\vec{F_e} = - k \vec{x}$
+ * La force d'amortissement visqueux $\vec{F_a} = - \mu \vec{v}$
+où $\vec{x}$ est le vecteur position de la masse par rapport à la position neutre,
+et $\vec{v}$ est le vecteur vitesse.
+
+## Mise en équation
+En posant l'origine du repère à la position neutre, on peut décrire le vecteur $\vec{x}$
+par la position $x$.  La loi $\vec{F} = m\vec{a}$ nous donne :
+$$
+\begin{align*}
+ - k \vec{x} - \mu \vec{v}                     &= m\vec{a} \\
+\Leftrightarrow m \ddot{x} + \mu \dot{x} + k x &= 0 
+\end{align*}
+$$
