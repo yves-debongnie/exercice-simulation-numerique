@@ -13,8 +13,8 @@ website:
       contents:
         - text: "Modèle physique"
           href: modele.qmd
-        - text: "Méthode numérique"
-          href: methode.qmd
+        - text: "Méthodes numériques"
+          href: methodes.qmd
         - text: "Analyse"
           href: analyse.qmd
  

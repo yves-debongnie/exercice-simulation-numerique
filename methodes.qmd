@@ -1,0 +1,46 @@
+# Méthode d'Euler
+À partir du système de deux équations
+\begin{cases}
+    \dot{x} &= v \\
+    \dot{v} &= - \frac{\mu}{m} v - \frac{k}{m} x
+\end{cases}
+on peut itérer à partir d'un $x_0$ et $v_0$ initiaux et d'un pas de
+discrétisation $h$ :
+\begin{cases}
+    x_{n+1} = x_n + h \dot{x_n} &= x_n + h v_n \\
+    v_{n+1} = v_n + h \dot{v_n} &= v_n + h\left(-\frac{\mu}{m} v_n - \frac{k}{m} x_n\right)
+\end{cases}
+
+## Méthode RK4
+Introduisons la notation suivante :
+$$
+f \begin{pmatrix}          x \\ v                                     \end{pmatrix}
+ = \begin{pmatrix}         v \\ - \frac{\mu}{m} v - \frac{k}{m} x     \end{pmatrix}
+$$
+
+On calcule les étapes suivantes :
+$$
+\begin{array}{rll}
+k_1 &=   \begin{pmatrix} k_{1,x}  \\ k_{1,v}     \end{pmatrix} 
+    &= f \begin{pmatrix} x_n      \\ v_n         \end{pmatrix} 
+\\
+k_2 &=   \begin{pmatrix} k_{2,x}  \\ k_{2,v}     \end{pmatrix}
+    &= f \begin{pmatrix} x_n + \frac{h}{2}k_{1,x} \\ v_n + \frac{h}{2}k_{1,v} \end{pmatrix}
+\\
+k_3 &=   \begin{pmatrix} k_{3,x}  \\ k_{3,v}     \end{pmatrix}
+    &= f \begin{pmatrix} x_n + \frac{h}{2}k_{2,x} \\ v_n + \frac{h}{2}k_{2,v} \end{pmatrix}
+\\
+k_4 &=   \begin{pmatrix} k_{4,x}  \\ k_{4,v}     \end{pmatrix}
+    &= f \begin{pmatrix} x_n + h k_{3,x} \\ v_n + h k_{3,v} \end{pmatrix}
+\end{array}
+$$
+
+Et on termine l'itération par :
+$$
+\begin{pmatrix} x_{n+1} \\ v_{n+1} \end{pmatrix}
+= \begin{pmatrix} x_n + \frac{h}{6} (k_{1,x} + 2k_{2,x} + 2k_{3,x} + k_{4,x})    \\  v_n + \frac{h}{6}(k_{1,v} + 2k_{2,v} + 2k_{3,v} + k_{4,v}) \end{pmatrix}
+$$
+
+Remarque : on pourrait développer les équations et réarranger les termes pour
+optimiser les calculs et la stabilité numérique.  Ceci est un exercice d'analyse
+et pas d'implémentation, donc on reste avec une implémentation naïve.

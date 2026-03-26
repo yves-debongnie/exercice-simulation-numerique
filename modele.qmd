@@ -9,10 +9,13 @@ le bloc à un point.  Le système est soumis à un amortissement de type visqueu
 de coefficient $\mu$.  Les autres frottements sont négligés.
 
 Les forces en jeu dans notre modèle sont donc :
+
  * La force d'élasticité du ressort $\vec{F_e} = - k \vec{x}$
  * La force d'amortissement visqueux $\vec{F_a} = - \mu \vec{v}$
+
 où $\vec{x}$ est le vecteur position de la masse par rapport à la position neutre,
 et $\vec{v}$ est le vecteur vitesse.
+
 
 ## Mise en équation
 En posant l'origine du repère à la position neutre, on peut décrire le vecteur $\vec{x}$
@@ -23,3 +26,26 @@ $$
 \Leftrightarrow m \ddot{x} + \mu \dot{x} + k x &= 0 
 \end{align*}
 $$
+
+
+## Transformation de l'équation
+Pour utiliser des méthodes numérique pour résoudre les EDO d'ordre 1, il est
+nécessaire de transformer l'équation d'ordre 2 en un système d'équation d'ordre
+1.  On part de :
+$$
+m \ddot{x} + \mu \dot{x} + k x = 0
+$$
+
+Et on réécrit ceci sous la forme :
+\begin{align}
+    &\begin{cases}
+        v &= \dot{x} \\
+        m \dot{v} + \mu v + kx &= 0
+    \end{cases} \\
+
+    \Leftrightarrow
+    &\begin{cases}
+        \dot{x} &= v \\
+        \dot{v} &= - \frac{\mu}{m} v - \frac{k}{m} x
+    \end{cases}
+\end{align}

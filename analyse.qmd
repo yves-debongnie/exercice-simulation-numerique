@@ -1,1 +1,38 @@
 # Analyse des résultats
+
+```{python}
+import numpy as np
+import solver
+import matplotlib.pyplot as plt
+
+params = {
+    "x_0" : 3,
+    "v_0" : 0,
+    "m"   : 1.5,
+    "mu"  : .3,
+    "k"   : 2,
+    "h"   : 0.2,
+    "num_steps" : 100,
+}
+
+x = np.linspace(0, 20, num=101)
+euler_example, _ = solver.euler(**params)
+rk4_example, _ = solver.rk4(**params)
+
+
+plt.figure()
+plt.plot(x, euler_example, label="Euler")
+plt.title("Test méthode Euler")
+plt.xlabel("temps")
+plt.ylabel("position")
+plt.legend()
+plt.show()
+
+plt.figure()
+plt.plot(x, rk4_example, label="RK4", color="orange")
+plt.title("Test méthode RK4")
+plt.xlabel("temps")
+plt.ylabel("position")
+plt.legend()
+plt.show()
+```
