@@ -1,10 +1,20 @@
-# Analyse des résultats
+# Analyse
 
 ```{python}
+#| echo: false
 import numpy as np
 import solver
 import matplotlib.pyplot as plt
+```
 
+
+## Stabilité numérique
+
+### Convergence de l'algorithme d'Euler
+
+Pour commencer, un premier test de l'algorithme pour voir ce que cela donne:
+```{python}
+#| code-fold: true
 params = {
     "x_0" : 3,
     "v_0" : 0,
@@ -16,23 +26,120 @@ params = {
 }
 
 x = np.linspace(0, 20, num=101)
-euler_example, _ = solver.euler(**params)
-rk4_example, _ = solver.rk4(**params)
-
+positions, _ = solver.euler(**params)
 
 plt.figure()
-plt.plot(x, euler_example, label="Euler")
-plt.title("Test méthode Euler")
+plt.plot(x, positions)
+plt.title("Trajectoire simulée de la masse")
+plt.xlabel("temps")
+plt.ylabel("position")
+plt.show()
+```
+
+Dans ce cas, la trajectoire calculeé de la masse a une amplitude croissante.  Ce
+n'est pas compatible avec un système amorti où l'énergie totale diminue au fil du
+temps.  Le pas de temps choisi est grand, voyons ce qu'il se passe lorsqu'on le 
+diminue.
+
+```{python}
+#| code-fold: true
+params = {
+    "x_0" : 3,
+    "v_0" : 0,
+    "m"   : 1.5,
+    "mu"  : .3,
+    "k"   : 2,
+    "h"   : 0.2,
+    "num_steps" : 100,
+}
+
+x = np.linspace(0, 20, num=101)
+
+mult_factors = [1, 4, 10, 100]
+ 
+plt.figure()
+for mult_factor in mult_factors:
+    x = np.linspace(0, 20, 101)
+    params["h"] = 0.2 / mult_factor
+    params["num_steps"] = 100 * mult_factor
+    pos, speed = solver.euler(**params)
+    y = [pos[i * mult_factor] for i in range(101)]
+    label = "h = " + str(params["h"])
+    x = np.array(x)
+    y = np.array(y)
+    plt.plot(x, y, label=label)
+plt.title("Comparaison trajectoires en fonction du pas de temps")
 plt.xlabel("temps")
 plt.ylabel("position")
 plt.legend()
 plt.show()
+```
+
+
+### Convergence de l'algorithme Runge Kuta
+En utilisant les mêmes paramètres que pour tester l'algorithme d'Euler, traçons la
+trajectoire prédite par RK4 :
+```{python}
+#| code-fold: true
+params = {
+    "x_0" : 3,
+    "v_0" : 0,
+    "m"   : 1.5,
+    "mu"  : .3,
+    "k"   : 2,
+    "h"   : 0.2,
+    "num_steps" : 100,
+}
+
+x = np.linspace(0, 20, num=101)
+positions, _ = solver.rk4(**params)
 
 plt.figure()
-plt.plot(x, rk4_example, label="RK4", color="orange")
+plt.plot(x, positions, label="RK4", color="orange")
 plt.title("Test méthode RK4")
 plt.xlabel("temps")
 plt.ylabel("position")
 plt.legend()
 plt.show()
 ```
+
+Faisons le test avec des pas de temps qui diminuent :
+```{python}
+#| code-fold: true
+params = {
+    "x_0" : 3,
+    "v_0" : 0,
+    "m"   : 1.5,
+    "mu"  : .3,
+    "k"   : 2,
+    "h"   : 0.2,
+    "num_steps" : 100,
+}
+
+x = np.linspace(0, 20, num=101)
+euler_example, _ = solver.rk4(**params)
+
+mult_factors = [1, 4, 10, 100]
+ 
+plt.figure()
+for mult_factor in mult_factors:
+    x = np.linspace(0, 20, 101)
+    params["h"] = 0.2 / mult_factor
+    params["num_steps"] = 100 * mult_factor
+    pos, speed = solver.rk4(**params)
+    y = [pos[i * mult_factor] for i in range(101)]
+    label = "h = " + str(params["h"])
+    x = np.array(x)
+    y = np.array(y)
+    plt.plot(x, y, label=label)
+plt.title("Test méthode Runge Kuta")
+plt.xlabel("temps")
+plt.ylabel("position")
+plt.legend()
+plt.show()
+```
+
+Dans ce cas, les différentes solutions se superposent sur le graphique.  Runge-Kutta
+converge beaucoup plus vite que Euler sur ce problème et ces paramètres.
+
+# Régimes du système
