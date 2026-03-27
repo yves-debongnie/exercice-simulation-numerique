@@ -4,9 +4,16 @@
 #| echo: false
 import numpy as np
 import solver
+import matplotlib as mpl
 import matplotlib.pyplot as plt
-```
+import math
 
+def print_params(params):
+    print("Paramètres :")
+    for key in params:
+        value = params[key]
+        print(f"{key} = {value}")
+```
 
 ## Stabilité numérique
 
@@ -21,12 +28,12 @@ params = {
     "m"   : 1.5,
     "mu"  : .3,
     "k"   : 2,
-    "h"   : 0.2,
-    "num_steps" : 100,
 }
+print_params(params)
 
 x = np.linspace(0, 20, num=101)
-positions, _ = solver.euler(**params)
+positions, _ = solver.euler(**params, h = 0.2, num_steps = 100)
+
 
 plt.figure()
 plt.plot(x, positions)
@@ -49,8 +56,6 @@ params = {
     "m"   : 1.5,
     "mu"  : .3,
     "k"   : 2,
-    "h"   : 0.2,
-    "num_steps" : 100,
 }
 
 x = np.linspace(0, 20, num=101)
@@ -60,11 +65,11 @@ mult_factors = [1, 4, 10, 100]
 plt.figure()
 for mult_factor in mult_factors:
     x = np.linspace(0, 20, 101)
-    params["h"] = 0.2 / mult_factor
-    params["num_steps"] = 100 * mult_factor
-    pos, speed = solver.euler(**params)
+    h = 0.2 / mult_factor
+    num_steps = 100 * mult_factor
+    pos, speed = solver.euler(**params, h = h, num_steps = num_steps)
     y = [pos[i * mult_factor] for i in range(101)]
-    label = "h = " + str(params["h"])
+    label = f"h = {h}"
     x = np.array(x)
     y = np.array(y)
     plt.plot(x, y, label=label)
@@ -74,6 +79,19 @@ plt.ylabel("position")
 plt.legend()
 plt.show()
 ```
+
+La théorie des oscillateurs harmoniques amortis indique que pour un oscillateur de
+paramètres $m$, $k$, $\mu$, la pseudo-période $T_p$ est donnée par la formule
+$$
+T_p = \frac{2 \pi}{ \sqrt{\frac{k}{m} - \left(\frac{\mu}{2m}\right)^2} }
+$$
+
+```{python}
+#| echo: false
+t_p = 2 * math.pi / ( math.sqrt((params["k"] / params["m"]) - ((params["mu"] / (2 * params["m"])) ** 2)) )
+```
+
+Dans ce cas-ci, cela donne une valeur de `{python} t_p`.  Ceci est cohérent avec le graphe obtenu numériquement.
 
 
 ### Convergence de l'algorithme Runge Kuta
@@ -87,12 +105,12 @@ params = {
     "m"   : 1.5,
     "mu"  : .3,
     "k"   : 2,
-    "h"   : 0.2,
-    "num_steps" : 100,
 }
+print_params(params)
 
 x = np.linspace(0, 20, num=101)
-positions, _ = solver.rk4(**params)
+positions, _ = solver.rk4(**params, h = 0.2, num_steps = 100)
+
 
 plt.figure()
 plt.plot(x, positions, label="RK4", color="orange")
@@ -112,23 +130,21 @@ params = {
     "m"   : 1.5,
     "mu"  : .3,
     "k"   : 2,
-    "h"   : 0.2,
-    "num_steps" : 100,
 }
 
 x = np.linspace(0, 20, num=101)
-euler_example, _ = solver.rk4(**params)
+euler_example, _ = solver.rk4(**params, h=0.2, num_steps=100)
 
 mult_factors = [1, 4, 10, 100]
  
 plt.figure()
 for mult_factor in mult_factors:
     x = np.linspace(0, 20, 101)
-    params["h"] = 0.2 / mult_factor
-    params["num_steps"] = 100 * mult_factor
-    pos, speed = solver.rk4(**params)
+    h = 0.2 / mult_factor
+    num_steps = 100 * mult_factor
+    pos, speed = solver.rk4(**params, h = h, num_steps = num_steps)
     y = [pos[i * mult_factor] for i in range(101)]
-    label = "h = " + str(params["h"])
+    label = f"h = {h}"
     x = np.array(x)
     y = np.array(y)
     plt.plot(x, y, label=label)
@@ -143,3 +159,136 @@ Dans ce cas, les différentes solutions se superposent sur le graphique.  Runge-
 converge beaucoup plus vite que Euler sur ce problème et ces paramètres.
 
 # Régimes du système
+
+Comme Runge-Kutta converge beaucoup plus rapidement (en terme de nombre d'étape
+tout du moins) que Euler, nous allons utiliser RK4 pour la suite.
+
+Tentons de trouver les différents régimes possibles.
+
+## Régime oscillant amorti
+Le premier régime est le régime oscillant amorti.  Ce régime apparaît quand la raideur du
+ressort est grande comparée à la force d'amortissement.  Les paramètres choisis dans
+l'analyse de la stabilité ont fait apparaître un tel régime, nous en avons donc un
+exemple.
+
+## Régime amorti sans oscillation
+Lorsque le coefficient d'amortissement devient trop grand par rapport à la raideur du
+ressort, le ressort n'entraîne plus la masse au delà du point de repos.  On observe
+donc un retour vers la position de repos sans oscillations.  Choisissons des paramètres
+pour voir un exemple de ce régime.  Pour ça, on a besoin d'un grand $\mu$ par rapport
+à $k$.
+
+```{python}
+#| code-fold: true
+params = {
+    "x_0" : 3,
+    "v_0" : 0,
+    "m"   : 1.5,
+    "mu"  : 15,
+    "k"   : 2,
+}
+print_params(params)
+
+x = np.linspace(0, 20, num=401)
+positions, _ = solver.rk4(**params, h = 0.2, num_steps = 400)
+
+ 
+plt.figure()
+plt.plot(x, positions)
+plt.title("Exemple de régime amorti non oscillant")
+plt.xlabel("temps")
+plt.ylabel("position")
+plt.show()
+```
+
+
+## Régime critique
+Le régime critique est la frontière entre le régime oscillant et le régime non
+oscillant.  On a trouvé deux ensembles de paramètres avec les deux régimes
+différents.  Faisons varier les paramètres entre ces deux points, traçons les
+courbes, et voyons laquelle se trouve à la limite entre les deux.
+
+```{python}
+params = {
+    "x_0" : 3,
+    "v_0" : 0,
+    "m"   : 1.5,
+    "k"   : 2,
+}
+mu_values = [0.3, 0.5, 0.7, 1, 2, 4, 8, 15]
+
+print_params(params)
+print("mu : varie")
+
+x = np.linspace(0, 10, num=201)
+
+plt.figure()
+plt.title("Recherche régime critique")
+plt.xlabel("temps")
+plt.ylabel("position")
+
+group_oscillations = []
+group_aperiodic = []
+for mu in mu_values:
+    positions, _ = solver.rk4(**params, mu=mu, h=0.2, num_steps=200)
+
+    if np.min(positions) < 0:
+        group_oscillations.append((mu, positions))
+    else:
+        group_aperiodic.append((mu, positions))
+
+colors1 = mpl.colormaps['Reds'](np.linspace(0.1, 0.9, len(group_oscillations)))
+colors2 = mpl.colormaps['Blues'](np.linspace(0.9, 0.1, len(group_aperiodic)))
+
+for (i, (mu, positions)) in enumerate(group_oscillations):
+    plt.plot(x, positions, label=f"mu = {mu}", color=colors1[i])
+for (i, (mu, positions)) in enumerate(group_aperiodic):
+    plt.plot(x, positions, label=f"mu = {mu}", color=colors2[i])
+
+plt.legend(loc="best")
+plt.show()
+```
+
+(Les fonctions apériodiques sont indiquées en bleu, les fonctions oscillantes en
+rouge.  Pour distinguer les deux numériquement, il suffit de vérifier si la
+fonction prends des valeurs négatives.  Si oui, alors elle fait partie du régime
+oscillant, si non, du régime apériodique)
+
+On voit que le régime critique se trouverait ici entre $\mu = 2$ et $\mu = 4$.
+On pourrait rajouter des fonctions pour préciser plus la valeur de $\mu$.  Mais
+faisons autre chose à la place.  Plutôt que de trouver une valeur en régime critique,
+créons une carte des couples de $(\mu, k)$ en fonction de leur régime.
+
+```{python}
+params = {
+    "x_0" : 3,
+    "v_0" : 0,
+    "m"   : 1.5,
+}
+mu_values, k_values = np.meshgrid(np.linspace(0.2, 5, 25), np.linspace(0.2, 5, 25))
+print_params(params)
+print("mu : varie")
+print("k : varie")
+
+mu_values = mu_values.flatten()
+k_values = k_values.flatten()
+colors = np.empty_like(mu_values, dtype=str)
+
+for i in range(len(mu_values)):
+    mu = mu_values[i]
+    k = k_values[i]
+    positions, _ = solver.rk4(**params, mu = mu, k = k, h = 0.1, num_steps = 100)
+    if np.min(positions) < 0:
+        colors[i] = "red"
+    else:
+        colors[i] = "blue"
+
+plt.figure(figsize=(6, 6))
+plt.scatter(mu_values, k_values, c=colors, s=30, edgecolor='k', alpha=0.7)
+plt.xlabel(r'$\mu$')
+plt.ylabel('$k$')
+plt.title('Carte des régimes : oscillant (rouge) vs non-oscillant (bleu)')
+plt.grid(True, linestyle='--', alpha=0.5)
+plt.tight_layout()
+plt.show()
+```
