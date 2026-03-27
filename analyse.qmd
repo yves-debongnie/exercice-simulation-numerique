@@ -265,7 +265,7 @@ params = {
     "v_0" : 0,
     "m"   : 1.5,
 }
-mu_values, k_values = np.meshgrid(np.linspace(0.2, 5, 25), np.linspace(0.2, 5, 25))
+mu_values, k_values = np.meshgrid(np.linspace(0, 5, 25), np.linspace(0, 5, 25))
 print_params(params)
 print("mu : varie")
 print("k : varie")
@@ -292,3 +292,13 @@ plt.grid(True, linestyle='--', alpha=0.5)
 plt.tight_layout()
 plt.show()
 ```
+
+On observe la région supérieure en rouge correspond aux régimes oscillants.  En effet,
+la raideur du ressort est plus grande comparativement à l'amortissement.  Sur la
+droite, on voit apparaître la région bleue, où $\mu$ est plus grand et donc
+l'amortissement l'emporte sur le ressort.  La frontière entre les deux correspond
+aux conditions auxquelles apparaissent le régime critique (pour la masse choisie ici).
+
+On peut observer que la frontière n'est pas linéaire.  Cette observation est
+en ligne avec la théorie qui nous donne la condition $\mu^2 = 4mk$, c'est-à-dire
+une frontière parabolique.
